@@ -58,6 +58,98 @@ export const buildHuffmanTree = (data) => {
   return buildHuffmanTreeFromFreq(freqMap, isBinary);
 };
 
+export const getHuffmanBuildSteps = (data) => {
+  if (!data || data.length === 0) return [];
+
+  const freqMap = {};
+  if (typeof data === 'string') {
+    for (const char of data) {
+      freqMap[char] = (freqMap[char] || 0) + 1;
+    }
+  } else {
+    for (const byte of data) {
+      freqMap[byte] = (freqMap[byte] || 0) + 1;
+    }
+  }
+
+  const isBinary = data instanceof Uint8Array;
+  const initialNodes = Object.entries(freqMap).map(([char, freq]) => {
+    let actualChar;
+    if (/^\d+$/.test(char)) {
+      const code = parseInt(char);
+      actualChar = isBinary ? code : String.fromCharCode(code);
+    } else {
+      actualChar = char;
+    }
+    return new HuffmanNode(actualChar, freq);
+  });
+
+  const steps = [];
+
+  // Sort initial nodes min-heap style
+  let nodes = [...initialNodes].sort((a, b) => {
+    if (a.freq !== b.freq) return a.freq - b.freq;
+    return a.minChar - b.minChar;
+  });
+
+  steps.push({
+    stepIndex: 0,
+    action: `Counted frequencies for ${Object.keys(freqMap).length} unique symbol(s) and initialized Min-Heap.`,
+    heapState: [...nodes],
+    popped: [],
+    merged: null,
+  });
+
+  if (nodes.length === 1) {
+    const single = nodes[0];
+    const parent = new HuffmanNode(null, single.freq, single, null);
+    steps.push({
+      stepIndex: 1,
+      action: `Single unique symbol found. Created dummy parent root for symbol '${single.char}'.`,
+      heapState: [parent],
+      popped: [single],
+      merged: parent,
+    });
+    return steps;
+  }
+
+  let stepCounter = 1;
+  while (nodes.length > 1) {
+    nodes.sort((a, b) => {
+      if (a.freq !== b.freq) return a.freq - b.freq;
+      return a.minChar - b.minChar;
+    });
+
+    const left = nodes.shift();
+    const right = nodes.shift();
+
+    const parent = new HuffmanNode(null, left.freq + right.freq, left, right);
+
+    const leftLabel = left.char !== null ? `'${left.char === ' ' ? 'SPACE' : left.char}' (${left.freq})` : `Internal Subtree (${left.freq})`;
+    const rightLabel = right.char !== null ? `'${right.char === ' ' ? 'SPACE' : right.char}' (${right.freq})` : `Internal Subtree (${right.freq})`;
+
+    steps.push({
+      stepIndex: stepCounter++,
+      action: `Popped two minimum frequency nodes: ${leftLabel} and ${rightLabel}. Created combined Parent node (Freq = ${parent.freq}). Pushed back into Min-Heap.`,
+      heapState: [...nodes, parent].sort((a, b) => a.freq - b.freq),
+      popped: [left, right],
+      merged: parent,
+    });
+
+    nodes.push(parent);
+  }
+
+  steps.push({
+    stepIndex: stepCounter,
+    action: `Huffman Tree construction completed! Single root node remaining with total frequency ${nodes[0].freq}.`,
+    heapState: [nodes[0]],
+    popped: [],
+    merged: nodes[0],
+  });
+
+  return steps;
+};
+
 export const generateCodes = (node, prefix = "", codes = {}) => {
   if (!node) return codes;
 

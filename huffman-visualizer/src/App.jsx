@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Download, FileText, Share2, Binary, Cpu, Info, Upload, Box, Settings, CheckCircle } from 'lucide-react';
+import { Download, FileText, Share2, Binary, Cpu, Info, Upload, Box, Settings, CheckCircle, PlayCircle, BarChart2, GitCompare, BookOpen } from 'lucide-react';
 import { buildHuffmanTree, buildHuffmanTreeFromFreq, generateCodes, encodeData, decodeData, createHuffmanFile, parseHuffmanFile, decompressHuffmanFile, formatHex, HuffmanNode } from './utils/huffman';
+import StepByStepVisualizer from './components/StepByStepVisualizer';
+import FrequencyChart from './components/FrequencyChart';
+import AlgorithmComparison from './components/AlgorithmComparison';
+import DAATheoryPanel from './components/DAATheoryPanel';
 
 const TreeView = ({ node, x, y, level, dx }) => {
   if (!node) return null;
@@ -59,7 +63,7 @@ const FileInspector = ({ segments, file, onHover }) => {
 function App() {
   const [activeTab, setActiveTab] = useState('compress');
   const [mode, setMode] = useState('text');
-  const [input, setInput] = useState("huffman coding is amazing");
+  const [input, setInput] = useState("huffman coding is an efficient greedy algorithm for data compression");
   const [binaryFile, setBinaryFile] = useState(null);
   const [hoveredSeg, setHoveredSeg] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -116,7 +120,7 @@ function App() {
     }
 
     return { 
-      tree, codes, bitString: previewBits, file, hex, segments, fileName, isIdentical,
+      tree, codes, bitString: previewBits, file, hex, segments, fileName, isIdentical, rawData: data,
       stats: { originalSize, compressedSize, ratio, saved, type: mode } 
     };
   }, [input, binaryFile, mode]);
@@ -200,17 +204,42 @@ function App() {
   return (
     <div className="app-container">
       <header>
-        <h1>Huffman Visualizer</h1>
-        <p className="subtitle">Real-time bit-packing and binary file generation</p>
+        <h1>Huffman Visualizer & DAA Suite</h1>
+        <p className="subtitle">Interactive Greedy Algorithm Simulator, File Compressor & Benchmarking Tool</p>
       </header>
 
       <div className="main-tabs">
-        <button className={activeTab === 'compress' ? 'active' : ''} onClick={() => setActiveTab('compress')}>Compress</button>
-        <button className={activeTab === 'decompress' ? 'active' : ''} onClick={() => setActiveTab('decompress')}>Decompress</button>
+        <button className={activeTab === 'compress' ? 'active' : ''} onClick={() => setActiveTab('compress')}>
+          <FileText size={16} /> Compress
+        </button>
+        <button className={activeTab === 'decompress' ? 'active' : ''} onClick={() => setActiveTab('decompress')}>
+          <Upload size={16} /> Decompress
+        </button>
+        <button className={activeTab === 'animation' ? 'active' : ''} onClick={() => setActiveTab('animation')}>
+          <PlayCircle size={16} /> Tree Building Animation
+        </button>
+        <button className={activeTab === 'frequency' ? 'active' : ''} onClick={() => setActiveTab('frequency')}>
+          <BarChart2 size={16} /> Frequency Analytics
+        </button>
+        <button className={activeTab === 'comparison' ? 'active' : ''} onClick={() => setActiveTab('comparison')}>
+          <GitCompare size={16} /> Algorithm Benchmark
+        </button>
+        <button className={activeTab === 'theory' ? 'active' : ''} onClick={() => setActiveTab('theory')}>
+          <BookOpen size={16} /> DAA Theory & Viva
+        </button>
       </div>
 
       <div className="focused-container">
-        {activeTab === 'compress' ? (
+        {activeTab === 'animation' ? (
+          <StepByStepVisualizer inputData={huffmanData?.rawData || input} />
+        ) : activeTab === 'frequency' ? (
+          <FrequencyChart inputData={huffmanData?.rawData || input} />
+        ) : activeTab === 'comparison' ? (
+          <AlgorithmComparison inputData={huffmanData?.rawData || input} />
+        ) : activeTab === 'theory' ? (
+          <DAATheoryPanel />
+        ) : activeTab === 'compress' ? (
+
           <section className="glass-card full-width">
             <div className="flex-between">
               <div style={{display: 'flex', gap: '1rem', alignItems: 'center'}}>

@@ -1,0 +1,21 @@
+# Build & Dependency Directories
+node_modules/
+dist/
+build/
+.vite/
+
+# Compiled Executables & Binaries
+*.exe
+*.o
+*.out
+
+# Archives and Test Output
+*.huff
+
+# Environment & IDE
+.env
+.env.local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
